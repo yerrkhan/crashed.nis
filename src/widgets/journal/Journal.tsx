@@ -1,7 +1,8 @@
-import React, { FC, useMemo } from 'react'
+import React, { type FC, useMemo } from 'react'
 import { type Journal } from '@/shared/types'
 import JournalElement from '@/widgets/journal/JournalElement'
 import JournalNotFound from '@/widgets/journal/JournalNotFound'
+import QuarterGpaCalculator from '@/widgets/journal/QuarterGpaCalculator'
 import useSettingsStore from '@/lib/hooks/store/useSettingsStore'
 
 type JournalProps = {
@@ -35,9 +36,9 @@ const JournalList: FC<JournalProps> = ({ journal }) => {
   return (
     <>
       {sortedJournal.length > 0 ? (
-        sortedJournal.map((subject, index) => (
+        sortedJournal.map((subject) => (
           <JournalElement
-            key={`journal-element-${index}`}
+            key={subject.id}
             subject={subject.name.ru}
             subjectId={subject.id}
             quarter={journal.number.toString()}
@@ -48,6 +49,7 @@ const JournalList: FC<JournalProps> = ({ journal }) => {
       ) : (
         <JournalNotFound description="По данной четверти информации не найдено" />
       )}
+      <QuarterGpaCalculator journal={journal} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import React, { FC, useMemo } from 'react'
+import React, { type FC } from 'react'
 import {
   Table,
   TableBody,
@@ -10,28 +10,27 @@ import {
 } from '@/components/ui/table'
 import ResponsiveModal from '@/components/ui/responsive-modal'
 import { Button } from '@/components/ui/button'
-import { ReportCard } from '@/shared/types'
+import { type ReportCard } from '@/shared/types'
 import ReportDetails from '@/widgets/reports/ReportDetails'
+import { averageGrades, formatGpa, numericGrade } from '@/lib/gpa'
 
 const ReportTable: FC<{ reportCard?: ReportCard[number] }> = ({
   reportCard,
 }) => {
   if (!reportCard) return <></>
 
-  const calculatedGPA = useMemo(() => {
-    let sum = 0
-    let count = 0
-
-    reportCard.reportCard.forEach((report) => {
-      const yearMark = Number(report.yearMark?.ru)
-      if (!isNaN(yearMark)) {
-        sum += yearMark
-        count++
-      }
-    })
-
-    return count !== 0 ? sum / count : 0
-  }, [reportCard])
+  const periodGpas = [
+    'firstPeriod',
+    'secondPeriod',
+    'thirdPeriod',
+    'fourthPeriod',
+    'yearMark',
+  ] as const
+  const gpas = periodGpas.map((period) =>
+    averageGrades(
+      reportCard.reportCard.map((report) => numericGrade(report[period]?.ru)),
+    ),
+  )
 
   return (
     <div>
@@ -88,12 +87,14 @@ const ReportTable: FC<{ reportCard?: ReportCard[number] }> = ({
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={5}>Итог. GPA</TableCell>
-            <TableCell>
-              <span className="text-[18px] font-bold">
-                {calculatedGPA ? calculatedGPA.toFixed(2) : 'Н/Д'}
-              </span>
-            </TableCell>
+            <TableCell className="font-semibold">GPA</TableCell>
+            {gpas.map((gpa, index) => (
+              <TableCell key={periodGpas[index]}>
+                <span className="text-[16px] font-bold tabular-nums">
+                  {formatGpa(gpa)}
+                </span>
+              </TableCell>
+            ))}
           </TableRow>
         </TableFooter>
       </Table>
