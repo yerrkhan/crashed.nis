@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { LinkBreak, Spinner } from '@phosphor-icons/react'
 import styles from './journal.module.scss'
+import { gradeColor, gradeFromPercent } from '@/lib/grade'
 
 type JournalRubricProps = { subject: string; quarter: number }
 type ScoreRow = {
@@ -17,12 +18,6 @@ type ScoreRow = {
   maxMark: string
   added?: boolean
 }
-
-const getColor = (score: number): string =>
-  score < 65 ? '#ff3a27' : score < 85 ? '#fca40c' : '#1bd90d'
-
-const getGrade = (score: number): number =>
-  score < 40 ? 2 : score < 65 ? 3 : score < 85 ? 4 : 5
 
 const toRows = (rubrics: Rubric[], kind: string): ScoreRow[] =>
   rubrics.map((rubric, index) => ({
@@ -268,7 +263,7 @@ const RubricCalculator: FC<{ data: RubricInfo }> = ({ data }) => {
       <Progress
         value={total ?? 0}
         className="mb-4 h-1"
-        color={getColor(total ?? 0)}
+        color={gradeColor(total ?? 0)}
       />
 
       {editing && (
@@ -347,13 +342,14 @@ const RubricCalculator: FC<{ data: RubricInfo }> = ({ data }) => {
             </p>
           ) : complete && total !== null ? (
             <p className="font-medium">
-              Прогноз: {format(total)}% — оценка {getGrade(total)}
+              Прогноз: {format(total)}% — оценка {gradeFromPercent(total)}
             </p>
           ) : (
             <p>Укажите баллы всех СОР и СОЧ, чтобы увидеть итоговую оценку.</p>
           )}
           <p className="mt-1 text-muted-foreground">
-            СОР и СОЧ дают по 50%. Шкала: 40% — «3», 65% — «4», 85% — «5».
+            СОР и СОЧ дают по 50%. Прогноз: 40% — «3», 64,45% — «4»,
+            84,45% — «5».
           </p>
         </div>
       )}

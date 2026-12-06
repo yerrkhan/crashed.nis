@@ -1,11 +1,14 @@
-import React, { FC } from 'react'
+import React, { type FC } from 'react'
 import { cn } from '@/lib/utils'
 import classes from '@/widgets/journal/journal.module.scss'
+import { gradeColor, gradeFromPercent } from '@/lib/grade'
 
 const getColor = (score: number): { primary: string; bg: string } => {
-  if (score < 65) return { primary: '#ff3a27', bg: '#ff3a2740' }
-  if (score < 85) return { primary: '#fca40c', bg: '#fca40c40' }
-  return { primary: '#1bd90d', bg: '#1bd90d40' }
+  const grade = gradeFromPercent(score)
+  return {
+    primary: gradeColor(score),
+    bg: grade < 4 ? '#ff3a2740' : grade === 4 ? '#fca40c40' : '#1bd90d40',
+  }
 }
 
 const getMarkColor = (mark: number): string => {
