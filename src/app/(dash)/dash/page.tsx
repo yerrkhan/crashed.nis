@@ -46,7 +46,7 @@ const Page = () => {
           onValueChange={(value) => setCurrent(value)}
         >
           <TabsList className="mb-2 flex w-full select-none flex-row">
-            {journal!.map((journal, index) => (
+            {journal.map((journal, index) => (
               <TabsTrigger
                 value={journal.number.toString()}
                 className="grow"
@@ -56,7 +56,7 @@ const Page = () => {
               </TabsTrigger>
             ))}
           </TabsList>
-          {journal!.map((journal, index) => (
+          {journal.map((journal, index) => (
             <TabsContent
               key={`tab-content-${index}`}
               value={journal.number.toString()}

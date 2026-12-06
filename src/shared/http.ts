@@ -1,14 +1,8 @@
-import axios from 'axios'
-import { LoginHttpResponse } from '@/shared/types'
-import https from 'https'
-
-const agent = new https.Agent({
-  rejectUnauthorized: false,
-})
+import axios, { type InternalAxiosRequestConfig } from 'axios'
 
 const proxy = axios.create({
-  httpsAgent: agent,
   timeout: 30000,
+  maxRedirects: 0,
 })
 
 proxy.interceptors.request.use((config) => {
@@ -19,50 +13,45 @@ proxy.interceptors.request.use((config) => {
 
 export const http = axios.create({
   withCredentials: true,
-  httpsAgent: agent,
 })
 
-let isRefreshing = false
-let refreshQueue: (() => void)[] = []
+let refreshPromise: Promise<void> | null = null
 
 http.interceptors.response.use(
   (res) => {
     return res
   },
-  async (err) => {
-    const originalConfig = err.config
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error)) return Promise.reject(error)
+    const originalConfig = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined
 
-    if (err.response?.status === 401 && !originalConfig._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalConfig &&
+      !originalConfig._retry
+    ) {
       originalConfig._retry = true
 
-      if (!isRefreshing) {
-        isRefreshing = true
-
-        try {
-          await axios.request<LoginHttpResponse>({
-            url: '/api/auth/refresh',
-            method: 'post',
-            withCredentials: true,
+      if (!refreshPromise) {
+        refreshPromise = axios
+          .post('/api/auth/refresh', undefined, { withCredentials: true })
+          .then(() => undefined)
+          .finally(() => {
+            refreshPromise = null
           })
+      }
 
-          refreshQueue.forEach((cb) => cb())
-          refreshQueue = []
-          isRefreshing = false
-
-          return http(originalConfig)
-        } catch (error) {
-          throw new Error('UNAUTHORIZED')
-        }
-      } else {
-        return new Promise((resolve) => {
-          refreshQueue.push(() => {
-            resolve(http(originalConfig))
-          })
-        })
+      try {
+        await refreshPromise
+        return http(originalConfig)
+      } catch {
+        throw new Error('UNAUTHORIZED')
       }
     }
 
-    return Promise.reject(err)
+    return Promise.reject(error)
   },
 )
 

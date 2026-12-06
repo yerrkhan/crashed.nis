@@ -104,8 +104,6 @@ app.get('/reports', async (c) => {
     const reports = await getReports(accessToken)
     return c.json(reports)
   } catch (e) {
-    console.log(e)
-
     throw new HTTPException(503, {
       res: Response.json(
         {

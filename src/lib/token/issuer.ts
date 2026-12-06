@@ -1,7 +1,7 @@
 import { ReadonlyRequestCookies } from 'next/dist/server/web/spec-extension/adapters/request-cookies'
 import { CityAbbr } from '@/shared/constants/cities'
-import { compress } from '@/lib/token/compressor'
 import { decode } from '@/lib/token/jwt'
+import { sealSessionCookie } from '@/lib/token/session-cookie'
 
 const issue = async (
   accessToken: string,
@@ -12,17 +12,14 @@ const issue = async (
   const { access, refresh, refreshExpiration, accessExpiration } =
     await generate(accessToken, refreshToken, city)
 
-  // The access token format is (encrypted NIS issued JWT token)::(city)
-
   cookies.set('Access', `${access}`, {
     maxAge: 60 * 60,
     path: '/',
     sameSite: 'lax',
     expires: new Date(accessExpiration * 1000),
     secure: true,
+    httpOnly: true,
   })
-
-  // The refresh token format is (encrypted NIS issued JWT token)::(device code used to refresh tokens)
 
   cookies.set('Refresh', `${refresh}`, {
     maxAge: 60 * 60 * 24 * 30,
@@ -30,6 +27,7 @@ const issue = async (
     sameSite: 'lax',
     expires: new Date(refreshExpiration * 1000),
     secure: true,
+    httpOnly: true,
   })
 }
 
@@ -38,25 +36,24 @@ export const generate = async (
   refreshToken: string,
   city: CityAbbr,
 ) => {
-  const generatedDeviceInfo = 'SM-G950F'
-
-  const [compressedAccessToken, compressedRefreshToken] = await Promise.all([
-    compress(accessToken),
-    compress(refreshToken),
-  ])
-
   const [{ exp: accessTokenExpiration }, { exp: refreshTokenExpiration }] =
     await Promise.all([
-      await decode<{ exp: number }>(accessToken),
-      await decode<{ exp: number }>(refreshToken),
+      decode<{ exp: number }>(accessToken),
+      decode<{ exp: number }>(refreshToken),
     ])
 
+  if (
+    !Number.isFinite(accessTokenExpiration) ||
+    !Number.isFinite(refreshTokenExpiration)
+  ) {
+    throw new Error('NIS token expiration is invalid')
+  }
+
   return {
-    access: `${compressedAccessToken}::${city}`,
+    access: sealSessionCookie({ token: accessToken, city }),
     accessExpiration: accessTokenExpiration,
-    refresh: `${compressedRefreshToken}::${generatedDeviceInfo}`,
+    refresh: sealSessionCookie({ token: refreshToken }),
     refreshExpiration: refreshTokenExpiration,
-    device: generatedDeviceInfo,
   }
 }
 

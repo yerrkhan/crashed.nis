@@ -67,7 +67,7 @@ export type Schedule = {
         en: string
       }
       teacher: string
-      classroom: string | never
+      classroom: string
       isReplacement: boolean
     }[]
     date: string

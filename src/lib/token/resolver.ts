@@ -1,6 +1,7 @@
 import { CityAbbr } from '@/shared/constants/cities'
-import { decompress } from '@/lib/token/compressor'
 import { decode } from '@/lib/token/jwt'
+import { unsealSessionCookie } from '@/lib/token/session-cookie'
+import { isCityAbbr } from '@/shared/constants/cities'
 
 export type Session = {
   accessToken: string
@@ -11,24 +12,22 @@ export type Session = {
 export const resolveSession = async (
   token?: string,
 ): Promise<Session | null> => {
-  if (!token || token.split('::').length !== 2) {
-    return null
-  }
+  const payload = unsealSessionCookie(token)
+  if (!payload || typeof payload !== 'object') return null
 
-  const [compressed, city] = token.split('::')
+  const { token: accessToken, city } = payload as Record<string, unknown>
+  if (typeof accessToken !== 'string' || !isCityAbbr(city)) return null
 
   try {
-    const decompressed = await decompress(compressed!)
+    const claims = await decode<{ exp: number }>(accessToken)
 
-    const payload = await decode<{ exp: number }>(decompressed)
-
-    if (Date.now() >= payload.exp * 1000) {
+    if (!Number.isFinite(claims.exp) || Date.now() >= claims.exp * 1000) {
       return null
     }
 
     return {
-      accessToken: decompressed,
-      city: city as CityAbbr,
+      accessToken,
+      city,
     }
   } catch (e) {
     return null

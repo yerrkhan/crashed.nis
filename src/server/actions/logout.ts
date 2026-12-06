@@ -3,13 +3,22 @@
 import { cookies } from 'next/headers'
 
 export const logout = async () => {
-  cookies().set('Access', '', {
+  const cookieStore = await cookies()
+  cookieStore.set('Access', '', {
     maxAge: 0,
     expires: new Date(0),
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
   })
 
-  cookies().set('Refresh', '', {
+  cookieStore.set('Refresh', '', {
     maxAge: 0,
     expires: new Date(0),
+    path: '/',
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
   })
 }

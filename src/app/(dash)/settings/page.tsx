@@ -16,6 +16,7 @@ import { SignOut } from '@phosphor-icons/react'
 import { logout } from '@/server/actions/logout'
 import { useRouter } from 'next-nprogress-bar'
 import { useQueryClient } from '@tanstack/react-query'
+import { clearStoredGrades } from '@/lib/browser-cache'
 
 const Page = () => {
   const { sort, updateSort } = useSettingsStore()
@@ -60,9 +61,11 @@ const Page = () => {
           заново входить в свой аккаунт. Вы уверены?
           <Button
             className="mt-3 w-full"
-            onClick={() => {
-              queryClient.removeQueries()
-              logout().then(() => router.push('/login'))
+            onClick={async () => {
+              await logout()
+              queryClient.clear()
+              await clearStoredGrades().catch(() => undefined)
+              router.replace('/login')
             }}
           >
             Подтвердить выход
@@ -72,8 +75,8 @@ const Page = () => {
 
       <p className="-mb-12 mt-4 text-muted-foreground sm:-mb-0">
         Приложение не имеет никакого отношения к АОО НИШ. Некоторые данные
-        хранятся локально на вашем устройстве. Они никуда не передаются, не
-        обрабатываются.
+        временно хранятся в памяти браузера. Для работы журнала данные
+        проходят через сервер сайта и сервисы НИШ.
       </p>
     </div>
   )

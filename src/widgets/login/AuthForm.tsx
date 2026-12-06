@@ -16,18 +16,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Spinner } from '@phosphor-icons/react'
 import { login } from '@/server/actions/login'
 import { useRouter } from 'next-nprogress-bar'
+import { useQueryClient } from '@tanstack/react-query'
 
 const schema = z.object({
   iin: z
-    .string({
-      invalid_type_error: 'ИИН должен быть строкой',
-      required_error: 'ИИН обязателен',
-    })
+    .string({ error: 'ИИН обязателен' })
     .length(12, { message: 'ИИН должен быть из 12 символов' })
+    .regex(/^\d{12}$/, { message: 'ИИН должен состоять из цифр' })
     .refine(
       (iin) => {
-        if (isNaN(parseInt(iin))) return false
-
         const year = parseInt(iin.slice(0, 2))
         const month = parseInt(iin.slice(2, 4))
         const day = parseInt(iin.slice(4, 6))
@@ -58,11 +55,9 @@ const schema = z.object({
       },
     ),
   password: z
-    .string({
-      invalid_type_error: 'Пароль должен быть строкой',
-      required_error: 'Пароль обязателен',
-    })
-    .min(6, 'Пароль должен быть не менее 6 символов'),
+    .string({ error: 'Пароль обязателен' })
+    .min(6, 'Пароль должен быть не менее 6 символов')
+    .max(256, 'Пароль слишком длинный'),
 })
 
 type AuthFormType = z.infer<typeof schema>
@@ -73,10 +68,14 @@ const AuthForm = () => {
   })
 
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<AuthFormType> = async ({ iin, password }) => {
     await login(iin, password).then((res) => {
-      if (res.success) router.push('/')
+      if (res.success) {
+        queryClient.clear()
+        router.replace('/')
+      }
       else {
         if (res.errors?.iin) form.setError('iin', { message: res.errors?.iin })
         if (res.errors?.password)

@@ -24,3 +24,8 @@ export default CITIES
 
 export type CityAbbr = (typeof CITIES)[keyof typeof CITIES]
 export type CityFullName = keyof typeof CITIES
+
+const CITY_ABBREVIATIONS = new Set(Object.values(CITIES))
+
+export const isCityAbbr = (value: unknown): value is CityAbbr =>
+  typeof value === 'string' && CITY_ABBREVIATIONS.has(value)

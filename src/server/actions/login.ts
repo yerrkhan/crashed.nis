@@ -22,6 +22,16 @@ export const login = async (
   iin: string,
   password: string,
 ): Promise<LoginActionType> => {
+  if (
+    typeof iin !== 'string' ||
+    !/^\d{12}$/.test(iin) ||
+    typeof password !== 'string' ||
+    password.length < 6 ||
+    password.length > 256
+  ) {
+    return { errors: { password: 'Проверьте ИИН и пароль' }, success: false }
+  }
+
   try {
     const { accessToken, refreshToken, applications } = await proxy
       .request<LoginHttpResponse>({
@@ -59,14 +69,12 @@ export const login = async (
 
     const city = getCityByJceUrl(schoolOrganization.url)
 
-    await issue(accessToken, refreshToken, cookies(), city)
+    await issue(accessToken, refreshToken, await cookies(), city)
 
     return {
       success: true,
     }
   } catch (e) {
-    console.log(e)
-
     if (isAxiosError(e) && e.response?.status === 400) {
       return { errors: { password: 'Неверный пароль или ИИН' }, success: false }
     } else
