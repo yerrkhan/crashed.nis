@@ -46,9 +46,17 @@ app.get('/contingent', async (c) => {
 
 app.get('/journal', async (c) => {
   const session = c.get('session')
-  const journal = await getJournal(session.accessToken, session.city)
-
-  return c.json(journal)
+  try {
+    const journal = await getJournal(session.accessToken, session.city)
+    return c.json(journal)
+  } catch (error) {
+    const status =
+      isAxiosError(error) && error.response?.status === 401 ? 401 : 503
+    return Response.json(
+      { message: status === 401 ? 'Unauthorized' : 'NIS journal unavailable' },
+      { status },
+    )
+  }
 })
 
 app.get('/journal/:subject', async (c) => {

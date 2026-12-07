@@ -33,13 +33,13 @@ const Page = () => {
       </div>
     )
 
-  if (isError) {
+  if (isError || (journal && !Array.isArray(journal))) {
     return <JournalNotFound />
   }
 
   return (
     <>
-      {journal && journal?.length > 0 && !isError && (
+      {journal && journal.length > 0 && (
         <Tabs
           value={current}
           className="w-full"

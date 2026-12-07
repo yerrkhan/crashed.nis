@@ -13,17 +13,16 @@ const Header = () => {
   ]
     .filter((part): part is string => typeof part === 'string' && part.length > 0)
     .join(' - ')
+  const studentName = [contingent?.lastName, contingent?.firstName]
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .join(' ')
 
   return (
     <header className="my-2 flex flex-row">
       <Logo />
       <div className="mx-3 py-2">
         <h2 className="text-ellipsis text-[18px] font-semibold tracking-tight sm:text-xl">
-          {!isError && contingent
-            ? `${contingent.lastName} ${contingent.firstName}`
-            : isError
-              ? 'crashed.nis'
-              : null}
+          {studentName || 'crashed.nis'}
         </h2>
         {isLoading ||
           (isStale && (

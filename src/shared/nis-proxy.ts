@@ -23,4 +23,16 @@ proxy.interceptors.request.use((config) => {
   return config
 })
 
+proxy.interceptors.response.use((response) => {
+  // Some NIS endpoints return JSON encoded as a string inside JSON.
+  for (let depth = 0; depth < 2 && typeof response.data === 'string'; depth++) {
+    try {
+      response.data = JSON.parse(response.data) as unknown
+    } catch {
+      break
+    }
+  }
+  return response
+})
+
 export default proxy
