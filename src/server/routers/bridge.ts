@@ -20,19 +20,28 @@ const app = new Hono<{
 app.use(async (c, next) => authMiddleware(c, next))
 
 app.get('/contingent', async (c) => {
-  const rawUserInfo = await decode<{ UserInfo: string }>(
-    c.get('session').accessToken,
-  )
+  try {
+    const rawUserInfo = await decode<{ UserInfo: string }>(
+      c.get('session').accessToken,
+    )
 
-  const { FirstName, SecondName } = JSON.parse(rawUserInfo.UserInfo) as Userinfo
+    const { FirstName, SecondName } = JSON.parse(rawUserInfo.UserInfo) as Userinfo
 
-  const data = await getAdditionalUserInfo(c.get('session').accessToken)
+    const data = await getAdditionalUserInfo(c.get('session').accessToken)
 
-  return c.json({
-    ...data,
-    firstName: FirstName,
-    lastName: SecondName,
-  })
+    return c.json({
+      ...data,
+      firstName: FirstName,
+      lastName: SecondName,
+    })
+  } catch (error) {
+    const status =
+      isAxiosError(error) && error.response?.status === 401 ? 401 : 503
+    return Response.json(
+      { message: status === 401 ? 'Unauthorized' : 'NIS profile unavailable' },
+      { status },
+    )
+  }
 })
 
 app.get('/journal', async (c) => {

@@ -6,18 +6,23 @@ import { type AdditionalUserInfo } from '@/shared/types'
 export const getAdditionalUserInfo = async (
   token: string,
 ): Promise<AdditionalUserInfo> => {
-  return await proxy
-    .request<AdditionalUserInfo>({
-      url: USER_INFO,
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      data: {
-        applicationType: 'ContingentAPI',
-        action: 'Api/AdditionalUserInfo',
-        operationId: v4(),
-      },
-    })
-    .then((res) => res.data)
+  const response = await proxy.request<AdditionalUserInfo>({
+    url: USER_INFO,
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    data: {
+      applicationType: 'ContingentAPI',
+      action: 'Api/AdditionalUserInfo',
+      operationId: v4(),
+    },
+  })
+
+  const info = response.data
+  if (typeof info?.data?.School?.Gid !== 'string') {
+    throw new Error('NIS profile response is incomplete')
+  }
+
+  return info
 }

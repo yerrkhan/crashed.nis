@@ -7,6 +7,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 const Header = () => {
   const { data: contingent, isLoading, isError, isStale } = useContingent()
+  const schoolDetails = [
+    contingent?.data?.Klass,
+    contingent?.data?.School?.Name?.ru,
+  ]
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .join(' - ')
 
   return (
     <header className="my-2 flex flex-row">
@@ -26,9 +32,9 @@ const Header = () => {
               <Skeleton className="my-2 h-4 w-64" />
             </>
           ))}
-        {!isError && contingent && (
+        {!isError && schoolDetails && (
           <p className="text-ellipsis text-[14px] leading-none text-muted-foreground sm:text-[16px]">
-            {contingent.data.Klass} - {contingent.data.School?.Name?.ru || ''}
+            {schoolDetails}
           </p>
         )}
       </div>
