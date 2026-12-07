@@ -1,21 +1,33 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 
-const proxy = axios.create({
-  timeout: 30000,
-  maxRedirects: 0,
-})
-
-proxy.interceptors.request.use((config) => {
-  config.headers['user-agent'] = 'Dart/3.1 (dart:io)'
-  config.headers.cookie = 'Culture=ru-RU;'
-  return config
-})
-
 export const http = axios.create({
   withCredentials: true,
 })
 
 let refreshPromise: Promise<void> | null = null
+
+const refreshSession = () => {
+  if (!refreshPromise) {
+    const pending = axios
+      .post('/api/auth/refresh', undefined, { withCredentials: true })
+      .then(() => undefined)
+    refreshPromise = pending
+
+    void pending.then(
+      () => {
+        // Requests that were already in flight must reuse the new session.
+        setTimeout(() => {
+          if (refreshPromise === pending) refreshPromise = null
+        }, 2000)
+      },
+      () => {
+        if (refreshPromise === pending) refreshPromise = null
+      },
+    )
+  }
+
+  return refreshPromise
+}
 
 http.interceptors.response.use(
   (res) => {
@@ -34,25 +46,20 @@ http.interceptors.response.use(
     ) {
       originalConfig._retry = true
 
-      if (!refreshPromise) {
-        refreshPromise = axios
-          .post('/api/auth/refresh', undefined, { withCredentials: true })
-          .then(() => undefined)
-          .finally(() => {
-            refreshPromise = null
-          })
-      }
-
       try {
-        await refreshPromise
+        await refreshSession()
         return http(originalConfig)
-      } catch {
-        throw new Error('UNAUTHORIZED')
+      } catch (refreshError) {
+        if (
+          axios.isAxiosError(refreshError) &&
+          [400, 401].includes(refreshError.response?.status ?? 0)
+        ) {
+          throw new Error('UNAUTHORIZED')
+        }
+        throw new Error('SESSION_REFRESH_UNAVAILABLE')
       }
     }
 
     return Promise.reject(error)
   },
 )
-
-export default proxy

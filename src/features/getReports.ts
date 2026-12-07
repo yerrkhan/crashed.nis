@@ -1,6 +1,6 @@
 import { decode } from '@/lib/token/jwt'
 import { ReportCard, Userinfo } from '@/shared/types'
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { REPORT_CARD } from '@/shared/constants/endpoints'
 import { v4 } from 'uuid'
 

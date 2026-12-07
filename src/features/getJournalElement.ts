@@ -1,7 +1,7 @@
 import { CityAbbr } from '@/shared/constants/cities'
 import { decode } from '@/lib/token/jwt'
 import { RubricInfo, Userinfo } from '@/shared/types'
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { GET_DIARY_RUBRIC } from '@/shared/constants/endpoints'
 import { v4 } from 'uuid'
 

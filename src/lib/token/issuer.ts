@@ -13,7 +13,6 @@ const issue = async (
     await generate(accessToken, refreshToken, city)
 
   cookies.set('Access', `${access}`, {
-    maxAge: 60 * 60,
     path: '/',
     sameSite: 'lax',
     expires: new Date(accessExpiration * 1000),
@@ -22,7 +21,6 @@ const issue = async (
   })
 
   cookies.set('Refresh', `${refresh}`, {
-    maxAge: 60 * 60 * 24 * 30,
     path: '/',
     sameSite: 'lax',
     expires: new Date(refreshExpiration * 1000),

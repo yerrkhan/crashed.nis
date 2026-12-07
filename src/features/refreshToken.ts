@@ -1,4 +1,4 @@
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { REFRESH_TOKEN } from '@/shared/constants/endpoints'
 import { v4 } from 'uuid'
 import { type LoginHttpResponse } from '@/shared/types'

@@ -1,8 +1,12 @@
 import React from 'react'
 import AuthForm from '@/widgets/login/AuthForm'
 import Logo from '@/components/misc/Logo'
+import { redirect } from 'next/navigation'
+import { hasSession } from '@/lib/token/has-session'
 
-const Page = () => {
+const Page = async () => {
+  if (await hasSession()) redirect('/dash')
+
   return (
     <div className="items-left mx-auto flex h-screen max-w-96 flex-col justify-center p-4 text-left">
       <Logo />

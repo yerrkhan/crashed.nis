@@ -71,17 +71,21 @@ const AuthForm = () => {
   const queryClient = useQueryClient()
 
   const onSubmit: SubmitHandler<AuthFormType> = async ({ iin, password }) => {
-    await login(iin, password).then((res) => {
+    try {
+      const res = await login(iin, password)
       if (res.success) {
         queryClient.clear()
         router.replace('/')
-      }
-      else {
+      } else {
         if (res.errors?.iin) form.setError('iin', { message: res.errors?.iin })
         if (res.errors?.password)
           form.setError('password', { message: res.errors?.password })
       }
-    })
+    } catch {
+      form.setError('password', {
+        message: 'Не удалось войти. Проверьте соединение и попробуйте ещё раз',
+      })
+    }
   }
 
   return (

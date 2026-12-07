@@ -1,5 +1,5 @@
 import { CityAbbr } from '@/shared/constants/cities'
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { GET_JOURNAL } from '@/shared/constants/endpoints'
 import { decode } from '@/lib/token/jwt'
 import { Journal, Userinfo } from '@/shared/types'

@@ -1,6 +1,6 @@
 'use server'
 
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { LOGIN } from '@/shared/constants/endpoints'
 import { v4 } from 'uuid'
 import { LoginHttpResponse } from '@/shared/types'
@@ -32,6 +32,7 @@ export const login = async (
     return { errors: { password: 'Проверьте ИИН и пароль' }, success: false }
   }
 
+  let stage = 'authentication'
   try {
     const { accessToken, refreshToken, applications } = await proxy
       .request<LoginHttpResponse>({
@@ -47,6 +48,7 @@ export const login = async (
       })
       .then((res) => res.data)
 
+    stage = 'school profile'
     const {
       data: {
         School: { Gid: schoolId },
@@ -67,22 +69,38 @@ export const login = async (
         success: false,
       }
 
+    stage = 'school address'
     const city = getCityByJceUrl(schoolOrganization.url)
 
+    stage = 'session cookie'
     await issue(accessToken, refreshToken, await cookies(), city)
 
     return {
       success: true,
     }
   } catch (e) {
-    if (isAxiosError(e) && e.response?.status === 400) {
+    if (
+      stage === 'authentication' &&
+      isAxiosError(e) &&
+      [400, 401].includes(e.response?.status ?? 0)
+    ) {
       return { errors: { password: 'Неверный пароль или ИИН' }, success: false }
-    } else
-      return {
-        errors: {
-          password: 'Неизвестная ошибка на стороне НИШ. Попробуйте позже',
-        },
-        success: false,
-      }
+    }
+
+    console.error('Login failed', {
+      stage,
+      code: isAxiosError(e) ? e.code : undefined,
+      status: isAxiosError(e) ? e.response?.status : undefined,
+      kind: e instanceof Error ? e.name : 'unknown',
+    })
+    return {
+      errors: {
+        password:
+          stage === 'session cookie'
+            ? 'Не удалось сохранить вход. Попробуйте позже'
+            : 'Не удалось связаться с НИШ. Попробуйте позже',
+      },
+      success: false,
+    }
   }
 }

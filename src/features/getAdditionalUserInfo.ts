@@ -1,4 +1,4 @@
-import proxy from '@/shared/http'
+import proxy from '@/shared/nis-proxy'
 import { USER_INFO } from '@/shared/constants/endpoints'
 import { v4 } from 'uuid'
 import { type AdditionalUserInfo } from '@/shared/types'

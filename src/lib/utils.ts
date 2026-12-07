@@ -9,7 +9,12 @@ export function cn(...inputs: ClassValue[]) {
 export const getCityByJceUrl = (url: string): CityAbbr => {
   const parsed = new URL(url)
   const city = /^sms\.([a-z]+)\.nis\.edu\.kz$/.exec(parsed.hostname)?.[1]
-  if (parsed.protocol !== 'https:' || parsed.port || !isCityAbbr(city)) {
+  // This address is only used to identify the school; requests use our HTTPS endpoint.
+  if (
+    !['https:', 'http:'].includes(parsed.protocol) ||
+    parsed.port ||
+    !isCityAbbr(city)
+  ) {
     throw new Error('Invalid NIS school service address')
   }
   return city

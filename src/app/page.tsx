@@ -1,10 +1,8 @@
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
+import { hasSession } from '@/lib/token/has-session'
 
 const Page = async () => {
-  const accessToken = (await cookies()).get('Access')
-
-  if (accessToken?.value) redirect('/dash')
+  if (await hasSession()) redirect('/dash')
   else redirect('/login')
 }
 
